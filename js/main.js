@@ -1,4 +1,4 @@
-/* ISA Group — maquette de proposition de refonte (SIVA Technology) */
+/* ISA Group — maquette de proposition de refonte (Joseph Fri) */
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
