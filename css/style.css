@@ -427,3 +427,16 @@ nav.menu a{font-size:.92rem;padding:.5rem .8rem}
 .ndc .e{font-size:1.7rem;background:var(--sand);border-radius:14px;width:52px;height:52px;display:grid;place-items:center;flex:none}
 .ndc b{display:block;font:600 1.1rem var(--serif);margin-bottom:.3rem}.ndc p{color:var(--muted);font-size:.9rem}
 @media(max-width:980px){.nd{grid-template-columns:1fr 1fr}}@media(max-width:620px){.nd{grid-template-columns:1fr}}
+
+/* photos réelles */
+.page-hero{position:relative;overflow:hidden}
+.page-hero .hbg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.5}
+.page-hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--ink) 18%,rgba(10,38,32,.55) 60%,rgba(10,38,32,.25))}
+.page-hero .wrap{position:relative;z-index:2}
+.fcard .art,.pj .vis,.fsec .side .art{position:relative}
+.fcard .art img,.pj .vis img,.fsec .side .art img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.fcard .art:after,.pj .vis:after,.fsec .side .art:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,var(--c));opacity:.9}
+.fcard:hover .art img,.pj:hover .vis img{transform:scale(1.08)}
+.pj .vis{background:var(--c)}
+.pano img{width:100%;height:100%;object-fit:cover;display:block}
+.pano{aspect-ratio:4/3}

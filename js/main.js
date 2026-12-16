@@ -156,7 +156,7 @@
   const openModal = html => { lastFocus = document.activeElement; bg.innerHTML = '<div class="modal" role="dialog" aria-modal="true"><button class="close" aria-label="' + T('Fermer', 'Close') + '">✕</button>' + html + '</div>'; bg.hidden = false; document.body.style.overflow = 'hidden'; $('.close', bg).focus(); };
   bg.addEventListener('click', e => { if (e.target === bg || e.target.closest('.close') || e.target.closest('[data-close]')) closeModal(); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && !bg.hidden) closeModal(); });
-  const art = c => '<div class="top" style="background:' + c + '"><svg viewBox="0 0 800 160" preserveAspectRatio="xMidYMid slice"><path d="M0 110 C160 60 300 130 460 96 S700 60 800 100 V160 H0Z" fill="#fff" opacity=".18"/><path d="M0 130 C200 100 360 150 560 124 S740 110 800 128 V160 H0Z" fill="#000" opacity=".2"/><circle cx="660" cy="46" r="26" fill="#fff" opacity=".3"/></svg></div>';
+  const art = c => '<div class="top" style="background:' + c + '"><img src="' + ROOT + 'img/rice.jpg" alt="" style="width:100%;height:100%;object-fit:cover;display:block;mix-blend-mode:multiply;opacity:.85"></div>';
 
   /* 1. accueil par profil de visiteur */
   const welcome = () => {
