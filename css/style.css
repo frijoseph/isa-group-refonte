@@ -440,3 +440,5 @@ nav.menu a{font-size:.92rem;padding:.5rem .8rem}
 .pj .vis{background:var(--c)}
 .pano img{width:100%;height:100%;object-fit:cover;display:block}
 .pano{aspect-ratio:4/3}
+.brand.logo img{display:block;height:56px;width:auto}
+footer .brand.logo img{height:64px}
