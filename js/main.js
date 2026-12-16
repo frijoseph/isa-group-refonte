@@ -116,21 +116,87 @@
       e.preventDefault();
       const d = new FormData(form).get('dest') || 'ISA Group';
       const ok = $('.ok', form); ok.style.display = 'block';
-      ok.innerHTML = `Merci ! <span style="font-weight:500">Dans la version en production, ce message est routé automatiquement vers l'équipe <b>${d}</b> et une confirmation est envoyée au visiteur. (Maquette : aucun envoi réel.)</span>`;
+      const en = document.documentElement.lang === 'en'; ok.innerHTML = en ? `Thank you! <span style="font-weight:500">In the production version, this message is automatically routed to the <b>${d}</b> team and a confirmation is sent to the visitor. (Mock-up: nothing is actually sent.)</span>` : `Merci ! <span style="font-weight:500">Dans la version en production, ce message est routé automatiquement vers l'équipe <b>${d}</b> et une confirmation est envoyée au visiteur. (Maquette : aucun envoi réel.)</span>`;
       form.reset();
     });
   }
 
-  /* bascule FR / EN (page d'accueil) */
-  const lb = $('.lang');
-  if (lb) {
-    const apply = l => {
-      $$('[data-en]').forEach(el => { if (!el.dataset.fr) el.dataset.fr = el.innerHTML; el.innerHTML = l === 'en' ? el.dataset.en : el.dataset.fr; });
-      document.documentElement.lang = l; lb.textContent = l === 'en' ? 'FR' : 'EN'; localStorage.isaLang = l;
-      /* ré-applique l'animation des mots du titre */
-      $$('.hero h1 .w').forEach(w => w.style.opacity = 1);
-    };
-    lb.addEventListener('click', () => apply(document.documentElement.lang === 'en' ? 'fr' : 'en'));
-    if (localStorage.isaLang === 'en' && $$('[data-en]').length) apply('en');
-  }
+})();
+
+/* ===== v2 : newsletter, fenêtres animées, collines, filtres, cookies ===== */
+(() => {
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const en = document.documentElement.lang === 'en', T = (fr, e) => en ? e : fr;
+  const ROOT = document.body.dataset.root || '';
+  const store = { get: k => { try { return localStorage.getItem('isa_' + k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem('isa_' + k, v); } catch (e) {} },
+    ses: { get: k => { try { return sessionStorage.getItem('isa_' + k); } catch (e) { return null; } }, set: (k, v) => { try { sessionStorage.setItem('isa_' + k, v); } catch (e) {} } } };
+
+  /* notifications discrètes */
+  window.isaToast = msg => {
+    const box = $('.toasts'); if (!box) return;
+    const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; box.append(t);
+    setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 400); }, 4200);
+  };
+
+  /* inscription à la lettre (démonstration : aucun envoi réel) */
+  const subscribe = (email, from) => {
+    const list = JSON.parse(store.get('newsletter') || '[]'); if (!list.includes(email)) list.push(email); store.set('newsletter', JSON.stringify(list)); store.set('nl_done', '1');
+    window.isaToast(T('Merci ! Vous êtes inscrit(e) à la lettre d’ISA Group.', 'Thank you! You are subscribed to the ISA Group newsletter.') + (from === 'demo' ? '' : ''));
+  };
+  document.addEventListener('submit', e => {
+    const f = e.target.closest('[data-nl]'); if (!f) return;
+    e.preventDefault(); const inp = $('input', f); subscribe(inp.value.trim()); inp.value = '';
+    const m = f.closest('.modal-bg'); if (m) closeModal();
+  });
+
+  /* fenêtres modales */
+  const bg = $('.modal-bg');
+  let lastFocus = null;
+  const closeModal = () => { bg.hidden = true; bg.innerHTML = ''; document.body.style.overflow = ''; lastFocus && lastFocus.focus && lastFocus.focus(); };
+  const openModal = html => { lastFocus = document.activeElement; bg.innerHTML = '<div class="modal" role="dialog" aria-modal="true"><button class="close" aria-label="' + T('Fermer', 'Close') + '">✕</button>' + html + '</div>'; bg.hidden = false; document.body.style.overflow = 'hidden'; $('.close', bg).focus(); };
+  bg.addEventListener('click', e => { if (e.target === bg || e.target.closest('.close') || e.target.closest('[data-close]')) closeModal(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !bg.hidden) closeModal(); });
+  const art = c => '<div class="top" style="background:' + c + '"><svg viewBox="0 0 800 160" preserveAspectRatio="xMidYMid slice"><path d="M0 110 C160 60 300 130 460 96 S700 60 800 100 V160 H0Z" fill="#fff" opacity=".18"/><path d="M0 130 C200 100 360 150 560 124 S740 110 800 128 V160 H0Z" fill="#000" opacity=".2"/><circle cx="660" cy="46" r="26" fill="#fff" opacity=".3"/></svg></div>';
+
+  /* 1. accueil par profil de visiteur */
+  const welcome = () => {
+    if (store.get('welcome') || ($('.chat') && !$('.chat').hidden)) return; store.set('welcome', '1');
+    const R = ROOT, L = [['🏛️', T('Bailleur / partenaire', 'Donor / partner'), 'a-propos.html'], ['🌾', T('Producteur / agriculteur', 'Producer / farmer'), 'filiales.html#profarm'], ['🎓', T('Jeune / étudiant', 'Young person / student'), 'filiales.html#isa-academy'], ['💼', T('Candidat(e)', 'Job seeker'), 'opportunites.html']];
+    openModal(art('linear-gradient(120deg,#2fa84f,#0f8a7a)') + '<div class="in"><span class="eyebrow">' + T('Bienvenue', 'Welcome') + '</span><h2>' + T('Que cherchez-vous ?', 'What are you looking for?') + '</h2><p>' + T('Dites-nous qui vous êtes : nous vous menons droit à la bonne page.', 'Tell us who you are: we take you straight to the right page.') + '</p><div class="who">' + L.map(x => '<a href="' + x[2] + '"><span>' + x[0] + '</span>' + x[1] + '</a>').join('') + '</div><button class="later" data-close>' + T('J’explore seul(e)', 'I’ll browse on my own') + '</button></div>');
+  };
+
+  /* 2. rappel lettre d'information (temps, défilement ou intention de sortie) */
+  let nlShown = false;
+  const nlPop = () => {
+    if (nlShown || store.get('nl_done') || store.get('nl_seen') || !bg.hidden) return; nlShown = true; store.set('nl_seen', '1');
+    openModal(art('linear-gradient(120deg,#7a49c9,#1f4fb4)') + '<div class="in"><span class="eyebrow" style="color:var(--purple)">' + T("Lettre d'information", 'Newsletter') + '</span><h2>' + T('Restez au cœur de l’action', 'Stay at the heart of the action') + '</h2><p>' + T("Appels, recrutements, projets et événements d'ISA Group, une fois par mois.", 'ISA Group calls, jobs, projects and events, once a month.') + '</p><form class="nl" data-nl><input type="email" required placeholder="' + T('Votre e-mail', 'Your e-mail') + '" aria-label="E-mail"><button type="submit">' + T("S'abonner", 'Subscribe') + '</button></form><button class="later" data-close>' + T('Plus tard', 'Maybe later') + '</button></div>');
+  };
+  const scrollWatch = () => { if (scrollY / (document.documentElement.scrollHeight - innerHeight) > .6) { nlPop(); removeEventListener('scroll', scrollWatch); } };
+  addEventListener('scroll', scrollWatch, { passive: true });
+  document.addEventListener('mouseout', e => { if (e.clientY < 0 && !e.relatedTarget) setTimeout(nlPop, 200); });
+  setTimeout(nlPop, 45000);
+
+  /* orchestration : un seul pop-up à la fois, jamais à la première seconde */
+  if (!/mentions|404/.test(location.pathname)) setTimeout(welcome, 6500);
+
+  /* cookies */
+  const ck = $('.cookie'); if (ck && !store.get('cookie')) { setTimeout(() => ck.hidden = false, 1800); $('button', ck).addEventListener('click', () => { store.set('cookie', '1'); ck.hidden = true; }); }
+
+  /* parallaxe des collines */
+  const hl = $$('.hills .hl'), hero = $('.hero');
+  if (hl.length && hero && !matchMedia('(prefers-reduced-motion: reduce)').matches) hero.addEventListener('mousemove', e => {
+    const x = (e.clientX / innerWidth - .5), y = (e.clientY / innerHeight - .5);
+    hl.forEach(g => g.style.transform = 'translate(' + (x * -g.dataset.d * 1.2) + 'px,' + (y * -g.dataset.d * .5) + 'px)');
+  });
+
+  /* filtres opportunités */
+  const of = $$('#ofil button');
+  of.forEach(b => b.addEventListener('click', () => { of.forEach(x => x.classList.remove('on')); b.classList.add('on'); $$('.opp').forEach(o => o.classList.toggle('hide', b.dataset.f !== 'all' && o.dataset.k !== b.dataset.f)); }));
+
+  /* contact : présélection de la filiale (?d=AKARO) */
+  const d = new URLSearchParams(location.search).get('d');
+  if (d) { const r = $$('input[name=dest]').find(x => x.value.toLowerCase() === d.toLowerCase()); if (r) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); } }
+
+  /* fermeture du menu mobile au clic */
+  $$('nav.menu a').forEach(a => a.addEventListener('click', () => $('nav.menu').classList.remove('open')));
 })();
